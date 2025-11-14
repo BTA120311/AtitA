@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AtitA — Кафе-мороженое</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение библиотеки для иконок Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Настройки шрифта по умолчанию (Inter) */
+        html { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        
+        /* Цветовая схема: Пастельно-голубой и более насыщенный синий для акцентов */
+        .color-primary-light { background-color: #DDEBFB; } /* Светлый фон */
+        .text-primary-dark { color: #1D4ED8; } /* Темный синий текст */
+        .bg-primary-dark { background-color: #2563EB; } /* Темный синий фон */
+
+        /* Gradient Button Styles (для красоты) */
+        .btn-gradient {
+            background-image: linear-gradient(to right, #3B82F6 0%, #2563EB 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
+        }
+        .btn-gradient:hover {
+            background-image: linear-gradient(to right, #2563EB 0%, #1D4ED8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.5);
+        }
+        .btn-gradient:disabled {
+            background-image: none;
+            background-color: #9CA3AF;
+            box-shadow: none;
+        }
+
+        /* Анимация fade-in при скролле */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Параллакс-эффект для Hero-секции */
+        .hero-parallax {
+            background-image: url('back.jpg');
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-out;
+            transform: translateY(-20px);
+        }
+        .modal-open .modal-content {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 antialiased" onload="initApp()">
+
+    <!-- Уведомление о добавлении в корзину/системные уведомления -->
+    <div id="notification-box" class="fixed top-4 right-4 z-[100] p-4 rounded-xl shadow-2xl bg-green-500 text-white transition-opacity duration-300 opacity-0 pointer-events-none transform translate-x-1/2">
+        <!-- Текст уведомления -->
+    </div>
+
+    <!-- 1. Навигация (Header) -->
+    <header class="sticky top-0 z-40 bg-white shadow-lg">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+            <!-- Логотип -->
+            <a href="#home" class="text-3xl font-extrabold text-blue-500" onclick="navigateTo('home')">AtitA</a>
+            
+            <!-- Десктопное меню -->
+            <div class="hidden md:flex space-x-8 text-lg font-medium">
+                <a href="#home" class="text-gray-600 hover:text-blue-500 transition duration-200" onclick="navigateTo('home')">Главная</a>
+                <a href="#menu" class="text-gray-600 hover:text-blue-500 transition duration-200" onclick="navigateTo('menu')">Меню</a>
+                <a href="#about" class="text-gray-600 hover:text-blue-500 transition duration-200" onclick="navigateTo('about')">О нас</a>
+                <a href="#reviews" class="text-gray-600 hover:text-blue-500 transition duration-200" onclick="navigateTo('reviews')">Отзывы</a>
+                <a href="#contacts" class="text-gray-600 hover:text-blue-500 transition duration-200" onclick="navigateTo('contacts')">Контакты</a>
+            </div>
+
+            <!-- Иконка корзины и бургер-меню -->
+            <div class="flex items-center space-x-4">
+                <button id="cart-button" class="relative p-2 rounded-full hover:bg-gray-100 transition duration-200" onclick="navigateTo('cart')">
+                    <i data-lucide="shopping-bag" class="w-6 h-6 text-gray-600 hover:text-blue-500"></i>
+                    <span id="cart-counter" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full">0</span>
+                </button>
+                <button id="mobile-menu-toggle" class="md:hidden p-2 rounded-full hover:bg-gray-100 transition duration-200" aria-label="Toggle Menu">
+                    <i data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Мобильное меню -->
+    <div id="mobile-menu" class="fixed top-0 right-0 w-64 h-full bg-white shadow-2xl z-50 transform translate-x-full md:hidden p-6 pt-20 transition duration-300 ease-in-out">
+        <a href="#home" class="block py-3 text-lg font-medium text-gray-700 hover:text-blue-500 border-b border-gray-100" onclick="navigateTo('home'); toggleMobileMenu()">Главная</a>
+        <a href="#menu" class="block py-3 text-lg font-medium text-gray-700 hover:text-blue-500 border-b border-gray-100" onclick="navigateTo('menu'); toggleMobileMenu()">Меню</a>
+        <a href="#about" class="block py-3 text-lg font-medium text-gray-700 hover:text-blue-500 border-b border-gray-100" onclick="navigateTo('about'); toggleMobileMenu()">О нас</a>
+        <a href="#reviews" class="block py-3 text-lg font-medium text-gray-700 hover:text-blue-500 border-b border-gray-100" onclick="navigateTo('reviews'); toggleMobileMenu()">Отзывы</a>
+        <a href="#contacts" class="block py-3 text-lg font-medium text-gray-700 hover:text-blue-500" onclick="navigateTo('contacts'); toggleMobileMenu()">Контакты</a>
+        <button class="mt-8 w-full py-3 bg-red-500 text-white rounded-xl font-bold hover:bg-red-600 transition" onclick="navigateTo('cart'); toggleMobileMenu()">
+            Корзина (<span id="mobile-cart-counter">0</span>)
+        </button>
+    </div>
+    <!-- Overlay для мобильного меню -->
+    <div id="mobile-menu-overlay" class="fixed inset-0 bg-black opacity-0 z-40 md:hidden pointer-events-none transition duration-300" onclick="toggleMobileMenu()"></div>
+
+    <!-- Основной контейнер страниц (динамическое содержимое) -->
+    <main id="app-content" class="min-h-screen">
+        
+        <!-- ======================================================================= -->
+        <!-- 2. СЕКЦИЯ ГЛАВНАЯ (Home View) -->
+        <!-- ======================================================================= -->
+        <section id="home-view" class="page-view container mx-auto px-4 sm:px-6 lg:px-8 py-12 hidden">
+            
+            <!-- HERO Section (Параллакс) -->
+            <div class="hero-parallax h-[60vh] md:h-[75vh] flex items-center justify-center mb-16 rounded-3xl shadow-2xl relative">
+                <!-- Оверлей для лучшей читаемости -->
+                <div class="absolute inset-0 bg-black/30 rounded-3xl"></div> 
+                <div class="text-center p-8 relative z-10 bg-white/70 backdrop-blur-sm rounded-xl max-w-2xl fade-in-section">
+                    <h1 class="text-6xl md:text-8xl font-black mb-4 text-blue-600 leading-tight">
+                        AtitA
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-800 mb-8">
+                        Свежесть, радость и натуральные вкусы в каждой ложке.
+                    </p>
+                    <button class="px-10 py-4 text-white text-xl font-bold rounded-full btn-gradient" 
+                            onclick="navigateTo('menu')">
+                        Смотреть меню
+                    </button>
+                </div>
+            </div>
+
+            <!-- Блок "О кафе" -->
+            <section id="about" class="py-16 fade-in-section">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="rounded-2xl overflow-hidden shadow-2xl">
+                        <img src="https://placehold.co/800x600/DDEBFB/3B82F6?text=Фото+интерьера+AtitA" alt="Интерьер кафе AtitA" class="w-full h-auto object-cover transition duration-500 hover:scale-[1.02]">
+                    </div>
+                    <div>
+                        <h2 class="text-5xl font-extrabold mb-6 text-blue-600">О кафе AtitA</h2>
+                        <p class="text-gray-600 text-lg mb-4">
+                            AtitA — это не просто мороженое, это история любви к натуральным ингредиентам и искусству вкуса. Наша миссия — дарить радость и немного летнего настроения в любой сезон. Мы готовим каждое мороженое вручную, используя только свежайшие фрукты, сливки и лучшие какао-бобы.
+                        </p>
+                        <p class="text-gray-500 italic">
+                            От маленького семейного рецепта до вашего любимого десерта.
+                        </p>
+                        <button class="mt-6 px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded-full hover:bg-blue-500 hover:text-white transition duration-300" onclick="navigateTo('about')">
+                            Наша история
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Блок "Отзывы" (Слайдер-эмуляция) -->
+            <section id="reviews" class="py-16 color-primary-light rounded-3xl p-8 mb-16 fade-in-section">
+                <h2 class="text-5xl font-extrabold text-center mb-12 text-blue-600">Что говорят наши гости</h2>
+                <div id="review-slider" class="flex overflow-x-auto space-x-6 p-4 scroll-smooth">
+                    <!-- Отзывы будут вставлены JS -->
+                    <div class="min-w-[80%] md:min-w-[30%] bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <div class="flex text-yellow-500 mb-3">
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star-half" class="w-5 h-5 fill-current"></i>
+                        </div>
+                        <p class="italic text-gray-700 mb-4">"Лучшее фисташковое мороженое в городе! Текстура идеальная, вкус насыщенный и натуральный. Очень рекомендую!"</p>
+                        <p class="font-semibold text-blue-500">— Азиза М.</p>
+                    </div>
+                    <div class="min-w-[80%] md:min-w-[30%] bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <div class="flex text-yellow-500 mb-3">
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        </div>
+                        <p class="italic text-gray-700 mb-4">"Моя дочь в восторге от фруктового сорбета! Наконец-то нашли место, где сладости не вредят здоровью. 5 звёзд!"</p>
+                        <p class="font-semibold text-blue-500">— Тимур Р.</p>
+                    </div>
+                    <div class="min-w-[80%] md:min-w-[30%] bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <div class="flex text-yellow-500 mb-3">
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star-half" class="w-5 h-5 fill-current"></i>
+                            <i data-lucide="star" class="w-5 h-5 text-gray-300"></i>
+                        </div>
+                        <p class="italic text-gray-700 mb-4">"Немного дорого, но качество оправдывает цену. Шоколадный трюфель — это что-то невероятное. Советую!"</p>
+                        <p class="font-semibold text-blue-500">— Елена К.</p>
+                    </div>
+                </div>
+                <div class="text-center mt-8">
+                    <button class="px-6 py-3 bg-white text-blue-500 border border-blue-500 font-semibold rounded-full hover:bg-blue-500 hover:text-white transition duration-300" onclick="navigateTo('reviews')">
+                        Все отзывы
+                    </button>
+                </div>
+            </section>
+
+            <!-- Контакты (Краткий блок) -->
+            <section id="contacts" class="py-16 fade-in-section text-center">
+                <h2 class="text-5xl font-extrabold mb-8 text-blue-600">Ждем вас в гостях!</h2>
+                <div class="max-w-xl mx-auto space-y-4 text-lg">
+                    <p class="flex items-center justify-center space-x-2"><i data-lucide="map-pin" class="w-5 h-5 text-red-500"></i><span>г. Ташкент, ул. Десертная, 15</span></p>
+                    <p class="flex items-center justify-center space-x-2"><i data-lucide="phone" class="w-5 h-5 text-blue-500"></i><span>+998 (71) 123-45-67</span></p>
+                </div>
+                <button class="mt-8 px-8 py-4 text-white text-xl font-bold rounded-full btn-gradient" onclick="navigateTo('contacts')">
+                    Связаться
+                </button>
+            </section>
+
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- 3. СЕКЦИЯ МЕНЮ (Menu View) -->
+        <!-- ======================================================================= -->
+        <section id="menu-view" class="page-view container mx-auto px-4 sm:px-6 lg:px-8 py-12 hidden">
+            <h1 class="text-6xl font-black mb-12 text-blue-600 text-center fade-in-section">Наше Мороженое</h1>
+
+            <!-- Фильтр по категориям -->
+            <div class="flex flex-wrap justify-center space-x-2 md:space-x-4 mb-12 fade-in-section">
+                <button class="filter-btn px-6 py-2 mb-2 bg-gray-200 text-gray-700 font-semibold rounded-full hover:bg-blue-500 hover:text-white transition duration-300 data-[category='all']:bg-blue-500 data-[category='all']:text-white" 
+                        data-category="all" onclick="filterMenu('all')">Все</button>
+                <button class="filter-btn px-6 py-2 mb-2 bg-gray-200 text-gray-700 font-semibold rounded-full hover:bg-blue-500 hover:text-white transition duration-300" 
+                        data-category="classic" onclick="filterMenu('classic')">Классическое</button>
+                <button class="filter-btn px-6 py-2 mb-2 bg-gray-200 text-gray-700 font-semibold rounded-full hover:bg-blue-500 hover:text-white transition duration-300" 
+                        data-category="fruit" onclick="filterMenu('fruit')">Фруктовое</button>
+                <button class="filter-btn px-6 py-2 mb-2 bg-gray-200 text-gray-700 font-semibold rounded-full hover:bg-blue-500 hover:text-white transition duration-300" 
+                        data-category="chocolate" onclick="filterMenu('chocolate')">Шоколадное</button>
+                <button class="filter-btn px-6 py-2 mb-2 bg-gray-200 text-gray-700 font-semibold rounded-full hover:bg-blue-500 hover:text-white transition duration-300" 
+                        data-category="seasonal" onclick="filterMenu('seasonal')">Сезонное</button>
+            </div>
+
+            <!-- Сетка товаров -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Карточки товаров будут вставлены JS -->
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- 4. СЕКЦИЯ О НАС (About View) -->
+        <!-- ======================================================================= -->
+        <section id="about-view" class="page-view container mx-auto px-4 sm:px-6 lg:px-8 py-12 hidden">
+            <h1 class="text-6xl font-black mb-12 text-blue-600 text-center fade-in-section">О нас: Вкус, Качество, Радость</h1>
+
+            <!-- История и Миссия -->
+            <section class="mb-16 fade-in-section">
+                <div class="grid md:grid-cols-3 gap-10 items-center color-primary-light p-8 rounded-3xl shadow-xl">
+                    <div class="md:col-span-2">
+                        <h2 class="text-4xl font-extrabold mb-4 text-blue-600">Наша История</h2>
+                        <p class="text-gray-700 text-lg mb-4">
+                            Кафе AtitA было основано в 2015 году с одной простой идеей: создать самое чистое и вкусное мороженое в Ташкенте. Мы начали с небольшого киоска и трех классических вкусов. Сегодня AtitA — это символ натуральности и качества, предлагающий более 30 уникальных вкусов, вдохновленных узбекскими традициями и мировыми десертами.
+                        </p>
+                        <h3 class="text-3xl font-bold mb-3 text-blue-600 mt-6">Миссия и Ценности</h3>
+                        <p class="text-gray-700">
+                            Мы верим, что счастье можно попробовать. Наши ценности: 
+                            <span class="font-bold">Натуральность</span> (только свежие фрукты и молоко), 
+                            <span class="font-bold">Ручная работа</span> (каждая партия готовится с любовью), и 
+                            <span class="font-bold">Инновации</span> (постоянный поиск новых вкусовых сочетаний).
+                        </p>
+                    </div>
+                    <div class="rounded-xl overflow-hidden shadow-2xl">
+                        <img src="https://placehold.co/400x400/AECBFA/3B82F6?text=Логотип+AtitA" alt="Изображение истории" class="w-full h-auto object-cover">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Почему мы? -->
+            <section class="mb-16 fade-in-section">
+                <h2 class="text-4xl font-extrabold text-center mb-10 text-blue-600">Почему AtitA — лучший выбор?</h2>
+                <div class="grid md:grid-cols-3 gap-8 text-center">
+                    <div class="p-6 rounded-xl shadow-lg border border-blue-500/30 hover:shadow-xl hover:border-blue-500 transition duration-300">
+                        <i data-lucide="milk" class="w-10 h-10 mx-auto mb-4 text-green-500"></i>
+                        <h3 class="text-xl font-bold mb-2">100% Натуральные Ингредиенты</h3>
+                        <p class="text-gray-600">Мы используем только свежее молоко, фрукты и орехи без искусственных добавок.</p>
+                    </div>
+                    <div class="p-6 rounded-xl shadow-lg border border-blue-500/30 hover:shadow-xl hover:border-blue-500 transition duration-300">
+                        <i data-lucide="hand-metal" class="w-10 h-10 mx-auto mb-4 text-orange-500"></i>
+                        <h3 class="text-xl font-bold mb-2">Мастерство Ручной Работы</h3>
+                        <p class="text-gray-600">Каждая порция мороженого проходит тщательный контроль наших кондитеров.</p>
+                    </div>
+                    <div class="p-6 rounded-xl shadow-lg border border-blue-500/30 hover:shadow-xl hover:border-blue-500 transition duration-300">
+                        <i data-lucide="lightbulb" class="w-10 h-10 mx-auto mb-4 text-yellow-500"></i>
+                        <h3 class="text-xl font-bold mb-2">Уникальные Узбекские Вкусы</h3>
+                        <p class="text-gray-600">Сочетание классики и экзотических восточных ингредиентов в нашей линейке.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Фотографии -->
+            <section class="fade-in-section">
+                <h2 class="text-4xl font-extrabold text-center mb-10 text-blue-600">Фотографии и Наша Команда</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <img src="https://placehold.co/400x300/F5F8FA/AECBFA?text=Команда" alt="Команда AtitA" class="rounded-xl shadow-lg w-full h-full object-cover">
+                    <img src="https://placehold.co/400x300/F5F8FA/AECBFA?text=Производство" alt="Производство" class="rounded-xl shadow-lg w-full h-full object-cover">
+                    <img src="https://placehold.co/400x300/F5F8FA/AECBFA?text=Интерьер+1" alt="Интерьер 1" class="rounded-xl shadow-lg w-full h-full object-cover">
+                    <img src="https://placehold.co/400x300/F5F8FA/AECBFA?text=Интерьер+2" alt="Интерьер 2" class="rounded-xl shadow-lg w-full h-full object-cover">
+                </div>
+            </section>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- 5. СЕКЦИЯ ОТЗЫВЫ (Reviews View) - Не изменилась, только стили -->
+        <!-- ======================================================================= -->
+        <section id="reviews-view" class="page-view container mx-auto px-4 sm:px-6 lg:px-8 py-12 hidden">
+            <h1 class="text-6xl font-black mb-12 text-blue-600 text-center fade-in-section">Отзывы наших клиентов</h1>
+
+            <!-- Форма добавления отзыва -->
+            <div class="max-w-3xl mx-auto mb-16 p-8 color-primary-light rounded-3xl shadow-xl fade-in-section">
+                <h2 class="text-3xl font-bold mb-6 text-blue-600">Поделитесь своим мнением</h2>
+                <form id="review-form">
+                    <div class="mb-4">
+                        <label for="review-name" class="block text-gray-700 font-medium mb-2">Ваше имя</label>
+                        <input type="text" id="review-name" name="name" required class="w-full p-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div class="mb-4">
+                        <label for="review-text" class="block text-gray-700 font-medium mb-2">Ваш отзыв</label>
+                        <textarea id="review-text" name="text" rows="4" required class="w-full p-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">Оценка</label>
+                        <div id="review-rating" class="flex space-x-1 text-gray-300">
+                            <!-- Звездочки для выбора рейтинга -->
+                            <i data-lucide="star" class="w-8 h-8 cursor-pointer hover:text-yellow-400 transition" data-rating="1"></i>
+                            <i data-lucide="star" class="w-8 h-8 cursor-pointer hover:text-yellow-400 transition" data-rating="2"></i>
+                            <i data-lucide="star" class="w-8 h-8 cursor-pointer hover:text-yellow-400 transition" data-rating="3"></i>
+                            <i data-lucide="star" class="w-8 h-8 cursor-pointer hover:text-yellow-400 transition" data-rating="4"></i>
+                            <i data-lucide="star" class="w-8 h-8 cursor-pointer hover:text-yellow-400 transition" data-rating="5"></i>
+                        </div>
+                        <input type="hidden" id="review-rating-value" name="rating" value="5">
+                    </div>
+                    <button type="submit" class="w-full py-3 text-white text-lg font-bold rounded-xl shadow-md btn-gradient">
+                        Отправить отзыв
+                    </button>
+                    <p id="review-error" class="text-red-500 mt-2 hidden">Пожалуйста, заполните все поля и выберите оценку.</p>
+                </form>
+            </div>
+
+            <!-- Список отзывов -->
+            <div id="reviews-list" class="max-w-5xl mx-auto space-y-6">
+                <!-- Отзывы будут вставлены JS -->
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- 6. СЕКЦИЯ КОНТАКТЫ (Contacts View) - Не изменилась, только стили -->
+        <!-- ======================================================================= -->
+        <section id="contacts-view" class="page-view container mx-auto px-4 sm:px-6 lg:px-8 py-12 hidden">
+            <h1 class="text-6xl font-black mb-12 text-blue-600 text-center fade-in-section">Наши Контакты</h1>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- Контактная информация и Карта -->
+                <div class="space-y-8 fade-in-section">
+                    <div class="p-6 color-primary-light rounded-2xl shadow-lg">
+                        <h2 class="text-3xl font-bold mb-4 text-blue-600">Свяжитесь с нами</h2>
+                        <ul class="space-y-3 text-lg text-gray-700">
+                            <li class="flex items-center space-x-3"><i data-lucide="map-pin" class="w-6 h-6 text-red-500"></i><span>Адрес: г. Ташкент, ул. Десертная, 15 (Ориентир: ТРЦ "Сладость")</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="phone" class="w-6 h-6 text-blue-500"></i><span>Телефон: +998 (71) 123-45-67</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="mail" class="w-6 h-6 text-blue-500"></i><span>Email: info@atita.uz</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="clock" class="w-6 h-6 text-blue-500"></i><span>Режим работы: Ежедневно, 10:00 — 22:00</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Карта (iframe заглушка) -->
+                    <div class="rounded-2xl overflow-hidden shadow-2xl h-80">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3100.999645851493!2d69.24007311538356!3d41.31215687926219!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38ae8b0cc379e9c3%3A0xa5a9323b4aa491c6!2z0KLQtdGF0L3QvtC70L3QsyDQotC-0LzRgdC60LDRhdC-0LLQsA!5e0!3m2!1sru!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+
+                <!-- Форма обратной связи -->
+                <div class="p-8 bg-white rounded-2xl shadow-2xl border border-gray-100 fade-in-section">
+                    <h2 class="text-3xl font-bold mb-6 text-blue-600">Форма обратной связи</h2>
+                    <form id="contact-form">
+                        <div class="mb-4">
+                            <label for="contact-name" class="block text-gray-700 font-medium mb-2">Имя</label>
+                            <input type="text" id="contact-name" name="name" required class="w-full p-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div class="mb-4">
+                            <label for="contact-email" class="block text-gray-700 font-medium mb-2">Email</label>
+                            <input type="email" id="contact-email" name="email" required class="w-full p-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div class="mb-4">
+                            <label for="contact-message" class="block text-gray-700 font-medium mb-2">Сообщение</label>
+                            <textarea id="contact-message" name="message" rows="5" required class="w-full p-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 text-white text-lg font-bold rounded-xl shadow-md btn-gradient">
+                            Отправить
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- 7. СЕКЦИЯ КОРЗИНА (Cart View) -->
+        <!-- ======================================================================= -->
+        <section id="cart-view" class="page-view container mx-auto px-4 sm:px-6 lg:px-8 py-12 hidden">
+            <h1 class="text-6xl font-black mb-12 text-blue-600 text-center fade-in-section">Ваша Корзина</h1>
+
+            <div id="cart-content" class="grid lg:grid-cols-3 gap-8">
+                <!-- Левая часть: Список товаров -->
+                <div id="cart-items-container" class="lg:col-span-2 space-y-4 fade-in-section">
+                    <!-- Элементы корзины будут вставлены JS -->
+                </div>
+
+                <!-- Правая часть: Итог и оформление заказа -->
+                <div class="fade-in-section">
+                    <div class="p-8 color-primary-light rounded-2xl shadow-2xl sticky top-24">
+                        <h2 class="text-3xl font-bold mb-6 text-blue-600">Итого</h2>
+                        
+                        <div class="space-y-3 border-b border-blue-500/50 pb-4 mb-4 text-lg">
+                            <div class="flex justify-between">
+                                <span>Товаров:</span>
+                                <span id="cart-items-count" class="font-semibold">0 шт.</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Скидка:</span>
+                                <span class="font-semibold text-green-600">0 UZS</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between text-2xl font-extrabold text-blue-600 mb-8">
+                            <span>Общая сумма:</span>
+                            <span id="cart-total">0 UZS</span>
+                        </div>
+
+                        <button id="checkout-button" class="w-full py-4 text-white text-xl font-bold rounded-xl btn-gradient disabled:opacity-50" disabled onclick="checkout()">
+                            Оформить заказ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сообщение о пустой корзине -->
+            <div id="empty-cart-message" class="text-center py-20 hidden">
+                <i data-lucide="ice-cream" class="w-20 h-20 mx-auto mb-4 text-blue-500"></i>
+                <p class="text-2xl font-semibold text-gray-600 mb-6">Ваша корзина пока пуста.</p>
+                <button class="px-8 py-4 text-white text-xl font-bold rounded-full btn-gradient" onclick="navigateTo('menu')">
+                    Перейти к меню
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА КОЛИЧЕСТВА (Новый элемент) -->
+    <div id="quantity-modal" class="fixed inset-0 hidden z-50 flex items-center justify-center modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content bg-white w-full max-w-md p-6 rounded-2xl shadow-3xl mx-4" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h2 class="text-2xl font-bold text-blue-600">Выберите количество</h2>
+                <button class="text-gray-400 hover:text-gray-600" onclick="closeModal()">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div id="modal-product-info" class="flex items-center mb-6">
+                <!-- Динамически вставляется инфо о товаре -->
+            </div>
+
+            <div class="mb-6">
+                <p class="text-lg font-medium text-gray-700 mb-2">Количество:</p>
+                <div class="flex items-center justify-center space-x-4">
+                    <button id="modal-qty-minus" class="w-10 h-10 bg-gray-200 rounded-full hover:bg-gray-300 transition text-xl font-bold" onclick="updateModalQuantity(-1)">-</button>
+                    <input type="number" id="modal-quantity" value="1" min="1" max="10" readonly 
+                           class="w-20 text-center text-3xl font-bold border-2 border-blue-300 rounded-lg py-1">
+                    <button id="modal-qty-plus" class="w-10 h-10 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition text-xl font-bold" onclick="updateModalQuantity(1)">+</button>
+                </div>
+            </div>
+
+            <div class="text-center mb-6">
+                <p class="text-xl font-semibold text-gray-700">Итоговая сумма:</p>
+                <p id="modal-total-price" class="text-4xl font-extrabold text-green-600 mt-1">0 UZS</p>
+            </div>
+
+            <button id="modal-confirm-button" class="w-full py-3 text-white text-lg font-bold rounded-xl btn-gradient" onclick="handleModalConfirm()">
+                Добавить в корзину
+            </button>
+        </div>
+    </div>
+
+
+    <!-- 8. Футер (Footer) -->
+    <footer class="bg-blue-300 py-8 mt-12 shadow-inner">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-800">
+            <p class="text-2xl font-bold mb-2">AtitA &copy; 2024</p>
+            <p class="text-sm">Свежесть и радость в каждой ложке. Все права защищены.</p>
+            <div class="flex justify-center space-x-4 mt-4">
+                <a href="#" class="text-gray-700 hover:text-blue-600 transition duration-300"><i data-lucide="instagram" class="w-6 h-6"></i></a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 transition duration-300"><i data-lucide="facebook" class="w-6 h-6"></i></a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 transition duration-300"><i data-lucide="phone" class="w-6 h-6"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript (JS) -->
+    <script>
+        // Инициализация иконок Lucide
+        lucide.createIcons();
+
+        // =======================================================================
+        // 1. ДАННЫЕ МЕНЮ 
+        // =======================================================================
+        const menuData = [
+            { id: 1, name: 'Ванильный Пломбир', description: 'Классика с натуральной ванилью. Нежный и сливочный вкус.', price: 15000, category: 'classic', img: 'cup plombir.jpg' },
+            { id: 2, name: 'Клубника со Сливками', description: 'Свежая местная клубника, смешанная с нежными сливками.', price: 17000, category: 'fruit', img: 'cup strawberry.jpg' },
+            { id: 3, name: 'Шоколадный Трюфель', description: 'Насыщенный темный шоколад с кусочками трюфеля и крошки.', price: 22000, category: 'chocolate', img: 'cup chocolate.jpg' },
+            { id: 4, name: 'Банановое Фламинго', description: 'Яркий вкус спелого банана с легкой кислинкой.', price: 16000, category: 'fruit', img: 'icecream banan.jpg' },
+            { id: 5, name: 'Жевательная Резинка', description: 'Необычное мороженое с нотками бабл-гама. Идеально для детей!', price: 18000, category: 'classic', img: 'icecream bublegum.jpg' },
+            { id: 6, name: 'Крем-Брюле', description: 'Сливочный вкус карамелизированного десерта. Наша гордость.', price: 21000, category: 'classic', img: 'icecream crezm brule.jpg' },
+            { id: 7, name: 'Киви Сорбет', description: 'Освежающий кисло-сладкий сорбет из свежего киви.', price: 18000, category: 'fruit', img: 'cep kiwi.jpg' },
+            { id: 8, name: 'Печенье "Орео"', description: 'Сливочное мороженое с хрустящей крошкой печенья "Орео".', price: 23000, category: 'chocolate', img: 'icecream oreo.jpg' },
+            { id: 9, name: 'Горький Шоколад 70%', description: 'Для настоящих ценителей: глубокий и насыщенный вкус какао.', price: 24000, category: 'chocolate', img: 'icecream chocolade.jpg' },
+            { id: 10, name: 'Арбузный Лед', description: 'Освежающий арбузный лед (только летом). Хит сезона!', price: 14000, category: 'seasonal', img: 'https://placehold.co/300x200/F5F8FA/AECBFA?text=Арбуз' }, 
+        ];
+
+        // =======================================================================
+        // 2. ИНИЦИАЛИЗАЦИЯ И МАРШРУТИЗАЦИЯ
+        // =======================================================================
+
+        let currentView = 'home';
+        
+        function initApp() {
+            loadCartFromStorage();
+            loadReviewsFromStorage();
+            renderMenuGrid(menuData);
+            
+            const hash = window.location.hash.substring(1);
+            navigateTo(hash || 'home');
+            
+            document.getElementById('mobile-menu-toggle').addEventListener('click', toggleMobileMenu);
+            window.addEventListener('hashchange', () => {
+                navigateTo(window.location.hash.substring(1) || 'home');
+            });
+
+            document.getElementById('review-form')?.addEventListener('submit', handleReviewSubmit);
+            document.getElementById('contact-form')?.addEventListener('submit', handleContactSubmit);
+
+            setupFadeInAnimations();
+            setupRatingStars();
+        }
+
+        function navigateTo(viewName) {
+            currentView = viewName;
+            const views = document.querySelectorAll('.page-view');
+            
+            views.forEach(view => {
+                view.classList.add('hidden');
+                if (view.id === `${viewName}-view`) {
+                    view.classList.remove('hidden');
+                }
+            });
+            
+            window.location.hash = viewName;
+
+            if (viewName === 'menu') {
+                renderMenuGrid(menuData);
+            } else if (viewName === 'cart') {
+                renderCart();
+            } else if (viewName === 'reviews') {
+                renderReviewsList();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =======================================================================
+        // 3. МОБИЛЬНОЕ МЕНЮ
+        // =======================================================================
+        
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+
+        function toggleMobileMenu() {
+            const isOpen = mobileMenu.classList.contains('translate-x-0');
+            
+            if (isOpen) {
+                mobileMenu.classList.remove('translate-x-0');
+                mobileMenu.classList.add('translate-x-full');
+                mobileMenuOverlay.classList.remove('opacity-50', 'pointer-events-auto');
+                mobileMenuOverlay.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                mobileMenu.classList.remove('translate-x-full');
+                mobileMenu.classList.add('translate-x-0');
+                mobileMenuOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                mobileMenuOverlay.classList.add('opacity-50', 'pointer-events-auto');
+            }
+        }
+
+        // =======================================================================
+        // 4. КОРЗИНА (Cart Logic)
+        // =======================================================================
+        
+        let cart = []; 
+
+        function loadCartFromStorage() {
+            const cartJson = localStorage.getItem('atita_cart');
+            if (cartJson) {
+                try {
+                    cart = JSON.parse(cartJson);
+                } catch (e) {
+                    console.error("Ошибка парсинга корзины:", e);
+                    cart = [];
+                }
+            }
+            updateCartCounter();
+        }
+
+        function saveCartToStorage() {
+            localStorage.setItem('atita_cart', JSON.stringify(cart));
+            updateCartCounter();
+        }
+
+        function updateCartCounter() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-counter').textContent = totalItems;
+            document.getElementById('mobile-cart-counter').textContent = totalItems;
+        }
+
+        /**
+         * Добавляет товар в корзину с заданным количеством.
+         * @param {number} itemId - ID товара.
+         * @param {number} quantity - Количество.
+         */
+        function addToCart(itemId, quantity) {
+            const product = menuData.find(item => item.id === itemId);
+            if (!product || quantity < 1) return;
+
+            const existingItem = cart.find(item => item.id === itemId);
+
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    img: product.img,
+                    quantity: quantity
+                });
+            }
+
+            saveCartToStorage();
+            renderCart(); 
+            showNotification(`"${product.name}" (${quantity} шт.) добавлен в корзину!`);
+            closeModal();
+        }
+
+        function updateQuantity(itemId, delta) {
+            const item = cart.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.quantity += delta;
+
+            if (item.quantity <= 0) {
+                removeFromCart(itemId);
+            } else {
+                saveCartToStorage();
+                renderCart();
+            }
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            saveCartToStorage();
+            renderCart();
+            showNotification("Товар удален из корзины.", 'bg-red-500');
+        }
+
+        function calculateTotal() {
+            return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+        }
+        
+        function formatUZS(amount) {
+            return new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS', minimumFractionDigits: 0 }).format(amount).replace(/\sUZS/g, ' UZS');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalElement = document.getElementById('cart-total');
+            const itemsCountElement = document.getElementById('cart-items-count');
+            const emptyMessage = document.getElementById('empty-cart-message');
+            const checkoutButton = document.getElementById('checkout-button');
+
+            if (container) {
+                container.innerHTML = ''; 
+            }
+            
+            if (cart.length === 0) {
+                emptyMessage?.classList.remove('hidden');
+                if (container) container.innerHTML = '';
+                checkoutButton.disabled = true;
+                totalElement.textContent = formatUZS(0);
+                itemsCountElement.textContent = '0 шт.';
+                return;
+            }
+
+            emptyMessage?.classList.add('hidden');
+            checkoutButton.disabled = false;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                const cartItemHtml = `
+                    <div class="flex items-center p-4 bg-white rounded-xl shadow-md border border-gray-100 transition duration-300 hover:shadow-lg">
+                        <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null;this.src='https://placehold.co/80x80/DDEBFB/3B82F6?text=Ice'" class="w-20 h-20 object-cover rounded-lg mr-4 shadow-sm">
+                        <div class="flex-grow">
+                            <h3 class="text-xl font-bold text-blue-500">${item.name}</h3>
+                            <p class="text-gray-500">${formatUZS(item.price)} за шт.</p>
+                        </div>
+                        <div class="flex items-center space-x-3 mx-4">
+                            <button class="w-8 h-8 bg-gray-200 rounded-full hover:bg-gray-300 transition text-lg font-bold" onclick="updateQuantity(${item.id}, -1)">-</button>
+                            <span class="text-xl font-semibold w-6 text-center">${item.quantity}</span>
+                            <button class="w-8 h-8 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition text-lg font-bold" onclick="updateQuantity(${item.id}, 1)">+</button>
+                        </div>
+                        <div class="text-right min-w-[100px] md:min-w-[150px]">
+                            <p class="text-lg font-bold text-gray-800">${formatUZS(itemTotal)}</p>
+                            <button class="text-sm text-red-500 hover:text-red-700 transition" onclick="removeFromCart(${item.id})">Удалить</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cartItemHtml;
+            });
+            
+            const total = calculateTotal();
+            totalElement.textContent = formatUZS(total);
+            itemsCountElement.textContent = `${cart.reduce((sum, item) => sum + item.quantity, 0)} шт.`;
+            
+            lucide.createIcons();
+        }
+
+        function checkout() {
+            const total = calculateTotal();
+            if (total === 0) {
+                showNotification("Корзина пуста. Добавьте товары.", 'bg-yellow-500');
+                return;
+            }
+            
+            const confirmationMessage = `Заказ на сумму ${formatUZS(total)} успешно оформлен! Мы свяжемся с вами в ближайшее время.`;
+            showNotification(confirmationMessage, 'bg-green-600', 5000);
+            
+            cart = [];
+            saveCartToStorage();
+            renderCart();
+        }
+
+        // =======================================================================
+        // 5. МЕНЮ, ФИЛЬТРАЦИЯ И МОДАЛЬНОЕ ОКНО
+        // =======================================================================
+        
+        let activeCategory = 'all';
+        let modalItemId = null; // Хранит ID товара, который сейчас в модальном окне
+        let modalProductPrice = 0;
+
+        function renderMenuGrid(data) {
+            const grid = document.getElementById('menu-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            
+            data.forEach(item => {
+                const cardHtml = `
+                    <div class="menu-card bg-white p-6 rounded-xl shadow-xl hover:shadow-2xl transition duration-300 border border-gray-100 fade-in-section" 
+                         data-category="${item.category}">
+                        <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null;this.src='https://placehold.co/300x200/DDEBFB/3B82F6?text=Icecream'" class="w-full h-48 object-cover rounded-lg mb-4 shadow-md">
+                        <h3 class="text-2xl font-bold text-blue-600 mb-2">${item.name}</h3>
+                        <p class="text-gray-600 mb-4 h-14 overflow-hidden">${item.description}</p>
+                        <div class="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
+                            <p class="text-3xl font-extrabold text-gray-800">${formatUZS(item.price)}</p>
+                            <button class="px-6 py-2 text-white font-semibold rounded-full text-sm flex items-center space-x-2 bg-blue-500 hover:bg-blue-600 transition duration-300 shadow-md"
+                                    onclick="openQuantityModal(${item.id})">
+                                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                                <span>Добавить</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+            
+            lucide.createIcons();
+            setupFadeInAnimations(); 
+        }
+
+        function filterMenu(category) {
+            activeCategory = category;
+            const buttons = document.querySelectorAll('.filter-btn');
+            const cards = document.querySelectorAll('.menu-card');
+
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-category') === category) {
+                    btn.classList.add('bg-blue-500', 'text-white');
+                    btn.classList.remove('bg-gray-200', 'text-gray-700');
+                } else {
+                    btn.classList.remove('bg-blue-500', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                }
+            });
+
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                const isVisible = category === 'all' || cardCategory === category;
+                
+                if (isVisible) {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'scale(1)';
+                    }, 10);
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        card.style.display = 'none';
+                    }, 300); 
+                }
+            });
+        }
+        
+        /**
+         * Открывает модальное окно для выбора количества товара.
+         * @param {number} itemId - ID товара.
+         */
+        function openQuantityModal(itemId) {
+            const product = menuData.find(item => item.id === itemId);
+            if (!product) return;
+
+            modalItemId = itemId;
+            modalProductPrice = product.price;
+
+            const modal = document.getElementById('quantity-modal');
+            const infoContainer = document.getElementById('modal-product-info');
+            const quantityInput = document.getElementById('modal-quantity');
+            
+            // Заполнение информации о товаре
+            infoContainer.innerHTML = `
+                <img src="${product.img}" alt="${product.name}" onerror="this.onerror=null;this.src='https://placehold.co/80x80/DDEBFB/3B82F6?text=Ice'" class="w-16 h-16 object-cover rounded-lg mr-4 shadow-sm">
+                <div>
+                    <h3 class="text-xl font-bold text-blue-600">${product.name}</h3>
+                    <p class="text-gray-500">${formatUZS(product.price)} за шт.</p>
+                </div>
+            `;
+
+            // Сброс количества до 1
+            quantityInput.value = 1;
+            updateModalTotal();
+
+            // Показ модального окна
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            setTimeout(() => {
+                modal.classList.add('modal-open');
+            }, 10);
+            
+            lucide.createIcons();
+        }
+
+        /**
+         * Закрывает модальное окно.
+         * @param {Event} event - Событие клика (для предотвращения закрытия при клике на контент).
+         */
+        function closeModal(event) {
+            if (event && event.target.id !== 'quantity-modal') return;
+
+            const modal = document.getElementById('quantity-modal');
+            modal.classList.remove('modal-open');
+            document.body.classList.remove('overflow-hidden');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modalItemId = null;
+            }, 300);
+        }
+
+        /**
+         * Обновляет количество товара в модальном окне.
+         * @param {number} delta - Изменение количества (+1 или -1).
+         */
+        function updateModalQuantity(delta) {
+            const quantityInput = document.getElementById('modal-quantity');
+            let currentQty = parseInt(quantityInput.value);
+            let newQty = currentQty + delta;
+
+            if (newQty < 1) newQty = 1;
+            if (newQty > 10) newQty = 10; // Ограничение на 10
+
+            quantityInput.value = newQty;
+            updateModalTotal();
+        }
+
+        /**
+         * Обновляет итоговую сумму в модальном окне.
+         */
+        function updateModalTotal() {
+            const quantityInput = document.getElementById('modal-quantity');
+            const totalElement = document.getElementById('modal-total-price');
+            
+            const quantity = parseInt(quantityInput.value);
+            const total = modalProductPrice * quantity;
+            
+            totalElement.textContent = formatUZS(total);
+        }
+
+        /**
+         * Подтверждает добавление товара из модального окна в корзину.
+         */
+        function handleModalConfirm() {
+            if (modalItemId !== null) {
+                const quantity = parseInt(document.getElementById('modal-quantity').value);
+                addToCart(modalItemId, quantity);
+            }
+        }
+
+
+        // =======================================================================
+        // 6. ОТЗЫВЫ (Reviews Logic) - Не изменилась
+        // =======================================================================
+
+        let reviews = [
+            { id: 1, name: 'Сардор', text: 'Очень вкусное мороженое, особенно Ванильный Пломбир! Буду заказывать еще.', rating: 5, date: '2024-10-25' },
+            { id: 2, name: 'Нигора', text: 'Понравилось разнообразие вкусов. Новинка "Киви Сорбет" просто спасает в жару.', rating: 4, date: '2024-10-26' },
+            { id: 3, name: 'Бекзод', text: 'Крем-Брюле - классика, которая никогда не подводит. Отличная работа!', rating: 5, date: '2024-10-27' },
+        ]; 
+
+        function loadReviewsFromStorage() {
+            const storedReviews = localStorage.getItem('atita_reviews');
+            if (storedReviews) {
+                try {
+                    const userReviews = JSON.parse(storedReviews);
+                    reviews = [...reviews.filter(r => !userReviews.some(ur => ur.id === r.id)), ...userReviews];
+                } catch (e) {
+                    console.error("Ошибка парсинга отзывов:", e);
+                }
+            }
+            reviews.sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+
+        function saveReviewsToStorage() {
+            localStorage.setItem('atita_reviews', JSON.stringify(reviews));
+        }
+
+        function getRatingStarsHtml(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    html += `<i data-lucide="star" class="w-5 h-5 fill-current text-yellow-500"></i>`;
+                } else {
+                    html += `<i data-lucide="star" class="w-5 h-5 text-gray-300"></i>`;
+                }
+            }
+            return html;
+        }
+
+        function renderReviewsList() {
+            const listContainer = document.getElementById('reviews-list');
+            if (!listContainer) return;
+            
+            reviews.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            listContainer.innerHTML = reviews.map(review => `
+                <div class="p-6 bg-white rounded-xl shadow-lg border border-gray-100 fade-in-section">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <p class="font-bold text-xl text-blue-600">${review.name}</p>
+                            <div class="flex space-x-1 mt-1">
+                                ${getRatingStarsHtml(review.rating)}
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-500">${review.date}</p>
+                    </div>
+                    <p class="text-gray-700 italic">${review.text}</p>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+            setupFadeInAnimations();
+        }
+
+        function setupRatingStars() {
+            const ratingContainer = document.getElementById('review-rating');
+            const ratingValueInput = document.getElementById('review-rating-value');
+            if (!ratingContainer) return;
+
+            const initialRating = 5; 
+
+            ratingValueInput.value = initialRating;
+            
+            ratingContainer.querySelectorAll('[data-rating]').forEach(s => {
+                const sRating = parseInt(s.getAttribute('data-rating'));
+                if (sRating <= initialRating) {
+                    s.classList.add('fill-current', 'text-yellow-500');
+                    s.classList.remove('text-gray-300');
+                } else {
+                    s.classList.remove('fill-current', 'text-yellow-500');
+                    s.classList.add('text-gray-300');
+                }
+            });
+
+            ratingContainer.addEventListener('click', (e) => {
+                const star = e.target.closest('[data-rating]');
+                if (star) {
+                    const rating = parseInt(star.getAttribute('data-rating'));
+                    ratingValueInput.value = rating;
+                    
+                    ratingContainer.querySelectorAll('[data-rating]').forEach(s => {
+                        const sRating = parseInt(s.getAttribute('data-rating'));
+                        if (sRating <= rating) {
+                            s.classList.add('fill-current', 'text-yellow-500');
+                            s.classList.remove('text-gray-300');
+                        } else {
+                            s.classList.remove('fill-current', 'text-yellow-500');
+                            s.classList.add('text-gray-300');
+                        }
+                    });
+                }
+            });
+        }
+
+        function handleReviewSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const name = form.elements['review-name'].value.trim();
+            const text = form.elements['review-text'].value.trim();
+            const rating = parseInt(form.elements['review-rating'].value);
+            const errorElement = document.getElementById('review-error');
+
+            if (!name || !text || !rating) {
+                errorElement.classList.remove('hidden');
+                return;
+            }
+            errorElement.classList.add('hidden');
+
+            const newReview = {
+                id: Date.now(), 
+                name: name,
+                text: text,
+                rating: rating,
+                date: new Date().toISOString().slice(0, 10)
+            };
+
+            reviews.push(newReview);
+            saveReviewsToStorage();
+            renderReviewsList();
+            
+            form.reset();
+            const resetRatingValue = 5;
+            const reviewRatingContainer = document.getElementById('review-rating');
+
+            document.getElementById('review-rating-value').value = resetRatingValue;
+            
+            reviewRatingContainer.querySelectorAll('[data-rating]').forEach(s => {
+                const sRating = parseInt(s.getAttribute('data-rating'));
+                if (sRating <= resetRatingValue) {
+                    s.classList.add('fill-current', 'text-yellow-500');
+                    s.classList.remove('text-gray-300');
+                } else {
+                    s.classList.remove('fill-current', 'text-yellow-500');
+                    s.classList.add('text-gray-300');
+                }
+            });
+            
+            showNotification("Спасибо за ваш отзыв! Он был опубликован.", 'bg-green-500');
+        }
+
+        // =======================================================================
+        // 7. КОНТАКТЫ (Contact Form)
+        // =======================================================================
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            
+            showNotification("Ваше сообщение отправлено! Мы ответим в ближайшее время.", 'bg-green-500');
+            form.reset();
+        }
+
+        // =======================================================================
+        // 8. АНИМАЦИИ И УВЕДОМЛЕНИЯ
+        // =======================================================================
+        
+        function setupFadeInAnimations() {
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1 
+            });
+
+            document.querySelectorAll('.fade-in-section').forEach(section => {
+                observer.observe(section);
+            });
+        }
+        
+        function showNotification(message, bgColorClass = 'bg-blue-500', duration = 3000) {
+            const box = document.getElementById('notification-box');
+            
+            box.className = 'fixed top-4 right-4 z-[100] p-4 rounded-xl shadow-2xl text-white transition-opacity duration-300 opacity-100 pointer-events-auto transform translate-x-0';
+            box.classList.add(bgColorClass);
+            box.textContent = message;
+
+            setTimeout(() => {
+                box.classList.remove('opacity-100', 'pointer-events-auto', 'translate-x-0');
+                box.classList.add('opacity-0', 'pointer-events-none', 'translate-x-1/2');
+            }, duration);
+        }
+
+    </script>
+</body>
+</html>
